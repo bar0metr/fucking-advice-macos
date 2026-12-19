@@ -14,6 +14,8 @@
 		A00100000000000000000006 /* FuckingAdviceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000006; };
 		A00100000000000000000007 /* OverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000007; };
 		A00100000000000000000008 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000008; };
+		A00100000000000000000009 /* AdviceRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000017; };
+		A00100000000000000000010 /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000018; };
 		A00200000000000000000001 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000001; };
 		A00200000000000000000002 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000002; };
 		A00200000000000000000003 /* WidgetCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000003; };
@@ -48,6 +50,8 @@
 		B00100000000000000000014 /* Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Development.xcconfig; sourceTree = "<group>"; };
 		B00100000000000000000015 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = ../LICENSE; sourceTree = SOURCE_ROOT; };
 		B00100000000000000000016 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B00100000000000000000017 /* AdviceRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdviceRefresh.swift; sourceTree = "<group>"; };
+		B00100000000000000000018 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
 		B00200000000000000000001 /* FuckingAdvice.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FuckingAdvice.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B00200000000000000000002 /* FuckingAdviceWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FuckingAdviceWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -59,13 +63,13 @@
 
 /* Begin PBXGroup section */
 		G00100000000000000000001 = {isa = PBXGroup; children = (B00100000000000000000015, B00100000000000000000016, G00100000000000000000002, G00100000000000000000003, G00100000000000000000004, G00100000000000000000005, G00100000000000000000006, ); sourceTree = "<group>"; };
-		G00100000000000000000002 /* Shared */ = {isa = PBXGroup; children = (B00100000000000000000001, B00100000000000000000002, B00100000000000000000003, ); path = Shared; sourceTree = "<group>"; };
+		G00100000000000000000002 /* Shared */ = {isa = PBXGroup; children = (B00100000000000000000001, B00100000000000000000002, B00100000000000000000003, B00100000000000000000017, ); path = Shared; sourceTree = "<group>"; };
 		G00100000000000000000003 /* FuckingAdviceApp */ = {isa = PBXGroup; children = (G00100000000000000000007, G00100000000000000000008, G00100000000000000000009, G00100000000000000000010, ); path = FuckingAdviceApp; sourceTree = "<group>"; };
 		G00100000000000000000004 /* FuckingAdviceWidgets */ = {isa = PBXGroup; children = (B00100000000000000000009, ); path = FuckingAdviceWidgets; sourceTree = "<group>"; };
 		G00100000000000000000005 /* Config */ = {isa = PBXGroup; children = (B00100000000000000000010, B00100000000000000000011, B00100000000000000000012, B00100000000000000000013, B00100000000000000000014, ); path = Config; sourceTree = "<group>"; };
 		G00100000000000000000006 /* Products */ = {isa = PBXGroup; children = (B00200000000000000000001, B00200000000000000000002, ); name = Products; sourceTree = "<group>"; };
 		G00100000000000000000007 /* App */ = {isa = PBXGroup; children = (B00100000000000000000005, B00100000000000000000006, ); path = App; sourceTree = "<group>"; };
-		G00100000000000000000008 /* Services */ = {isa = PBXGroup; children = (B00100000000000000000004, ); path = Services; sourceTree = "<group>"; };
+		G00100000000000000000008 /* Services */ = {isa = PBXGroup; children = (B00100000000000000000004, B00100000000000000000018, ); path = Services; sourceTree = "<group>"; };
 		G00100000000000000000009 /* Settings */ = {isa = PBXGroup; children = (B00100000000000000000008, ); path = Settings; sourceTree = "<group>"; };
 		G00100000000000000000010 /* Overlay */ = {isa = PBXGroup; children = (B00100000000000000000007, ); path = Overlay; sourceTree = "<group>"; };
 /* End PBXGroup section */
@@ -88,7 +92,7 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		F00300000000000000000001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00100000000000000000001, A00100000000000000000002, A00100000000000000000003, A00100000000000000000004, A00100000000000000000005, A00100000000000000000006, A00100000000000000000007, A00100000000000000000008, ); runOnlyForDeploymentPostprocessing = 0; };
+		F00300000000000000000001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00100000000000000000001, A00100000000000000000002, A00100000000000000000003, A00100000000000000000004, A00100000000000000000005, A00100000000000000000006, A00100000000000000000007, A00100000000000000000008, A00100000000000000000009, A00100000000000000000010, ); runOnlyForDeploymentPostprocessing = 0; };
 		F00300000000000000000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00200000000000000000001, A00200000000000000000002, A00200000000000000000003, A00200000000000000000004, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 

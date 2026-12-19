@@ -13,8 +13,10 @@ final class AppModel: ObservableObject {
 
     private let store = SharedStore()
     private let runner = FetcherRunner()
+    private let network = NetworkMonitor()
     private var startupState: StartupState = .idle
     private var automaticRefreshTask: Task<Void, Never>?
+    private var refreshTask: Task<Void, Never>?
     private(set) lazy var overlay = OverlayController(model: self)
 
     init() { advice = store.loadAdvice(); settings = store.loadSettings() }
@@ -32,17 +34,47 @@ final class AppModel: ObservableObject {
     }
 
     func refresh() {
-        guard !isRefreshing else { return }
-        isRefreshing = true; status = "Fetching…"
-        Task {
-            do {
-                let fetched = try await runner.fetch()
-                try store.saveAdvice(fetched)
-                advice = fetched; status = "Updated \(fetched.fetchedAt.formatted(date: .abbreviated, time: .shortened))"
-                overlay.update(); WidgetCenter.shared.reloadTimelines(ofKind: widgetKind)
-            } catch { status = error.localizedDescription }
+        guard refreshTask == nil else { return }
+        isRefreshing = true
+        let refresher = AdviceRefresher(
+            isConnected: { [network] in network.isConnected },
+            waitUntilConnected: { [network] in await network.waitUntilConnected() },
+            fetch: { [runner] in try await runner.fetch() },
+            onEvent: { [weak self] event in self?.apply(event) }
+        )
+        refreshTask = Task { [weak self] in
+            let outcome = await refresher.run()
+            guard let self else { return }
+            switch outcome {
+            case .updated(let fetched): commit(fetched)
+            case .failed(let message): status = message
+            case .cancelled: break
+            }
             isRefreshing = false
+            refreshTask = nil
         }
+    }
+
+    private func apply(_ event: AdviceRefreshEvent) {
+        let maximumAttempts = AdviceRetryPolicy.advice.maximumAttempts
+        switch event {
+        case .waitingForConnection:
+            status = "Waiting for internet connection…"
+        case .fetching(let attempt):
+            status = attempt == 1 ? "Fetching…" : "Fetching (attempt \(attempt) of \(maximumAttempts))…"
+        case .retrying(let attempt, let delay, let message):
+            status = "Retrying in \(Int(delay))s (attempt \(attempt) of \(maximumAttempts)): \(message)"
+        }
+    }
+
+    private func commit(_ fetched: AdviceRecord) {
+        do {
+            try store.saveAdvice(fetched)
+            advice = fetched
+            status = "Updated \(fetched.fetchedAt.formatted(date: .abbreviated, time: .shortened))"
+            overlay.update()
+            WidgetCenter.shared.reloadTimelines(ofKind: widgetKind)
+        } catch { status = error.localizedDescription }
     }
 
     func saveSettings() {

@@ -28,7 +28,7 @@ private struct GeneralSettings: View {
                 }
                 .disabled(!model.settings.automaticRefreshEnabled)
                 .onChange(of: model.settings.automaticRefreshIntervalMinutes) { _, _ in model.saveSettings() }
-                Text("The timer runs while the menu-bar app is running. It starts a new countdown after each interval and never retries a failed request.")
+                Text("The timer runs while the menu-bar app is running. It starts a new countdown after each interval. The app waits for an internet connection and retries failed requests automatically.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -55,7 +55,7 @@ private struct AdviceSettings: View {
             LabeledContent("Last fetched", value: model.advice?.fetchedAt.formatted() ?? "Never")
             LabeledContent("API status", value: model.status)
             HStack { Button("Refresh Now") { model.refresh() }.disabled(model.isRefreshing); Button("Copy") { model.copyAdvice() } }
-            Text("The app fetches at process launch, after Refresh Now, and at the configured interval when automatic refresh is enabled. Failed requests are not retried.").foregroundStyle(.secondary)
+            Text("The app fetches at process launch, after Refresh Now, and at the configured interval when automatic refresh is enabled. It waits for an internet connection and retries failed requests automatically.").foregroundStyle(.secondary)
         }.formStyle(.grouped)
     }
 }

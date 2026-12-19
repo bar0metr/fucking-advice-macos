@@ -4,7 +4,7 @@
 
 # Fucking Advice for macOS
 
-Fucking Advice is a native menu-bar app for macOS 15 and newer. It fetches one random phrase when the host process starts, caches the result, and shows the same cached phrase in a desktop text overlay and WidgetKit widgets. **Refresh Now** starts a manual request. An optional in-process timer can refresh the advice every 5 minutes to 24 hours.
+Fucking Advice is a native menu-bar app for macOS 15 and newer. It fetches one random phrase when the host process starts, caches the result, and shows the same cached phrase in a desktop text overlay and WidgetKit widgets. **Refresh Now** starts a manual request. An optional in-process timer can refresh the advice every 5 minutes to 24 hours. The host waits for an active internet connection before fetching and retries failed requests automatically.
 
 The timer is disabled by default and runs only while the menu-bar process is alive. The app preserves Unicode text and profanity returned by `https://fucking-great-advice.ru/api/random`. It contains no analytics, accounts, background daemon, audio playback, or wallpaper modification.
 
@@ -18,7 +18,7 @@ The timer is disabled by default and runs only while the menu-bar process is ali
 | App Group files | One advice record plus widget and overlay settings |
 | Automatic refresh scheduler | Disabled-by-default process timer with a persisted 5–1,440 minute interval |
 
-The widget extension performs no network requests. The host launches the helper with `Process`, without a shell. Failed requests leave the last valid cache untouched.
+The widget extension performs no network requests. The host launches the helper with `Process`, without a shell. It uses `NWPathMonitor` to wait for a satisfied network path before each attempt, regardless of the connection type. Failed requests leave the last valid cache untouched.
 
 ## Requirements
 
@@ -50,11 +50,11 @@ make build-arm64 BUNDLE_ID=com.yourname.FuckingAdvice
 make build-universal BUNDLE_ID=com.yourname.FuckingAdvice
 ```
 
-Version `0.1.1` lives in the `VERSION` variable in `Makefile`; the Xcode build receives the same value as `MARKETING_VERSION`. Override it with `make build-all VERSION=0.1.2 ...`.
+Version `0.1.2` lives in the `VERSION` variable in `Makefile`; the Xcode build receives the same value as `MARKETING_VERSION`. Override it with `make build-all VERSION=0.1.3 ...`.
 
 `make build-arm64` creates the Apple Silicon app under `build/DerivedData-arm64` and updates `build/FuckingAdvice_arm64.app`. `build/FuckingAdvice.app` remains an arm64 compatibility symlink. `make build-universal` creates an `arm64 + x86_64` app under `build/DerivedData-universal` and updates `build/FuckingAdvice_universal.app`. Separate DerivedData directories preserve incremental compilation for both variants.
 
-The matching images are `build/Fucking_Advice_0.1.1_arm64.dmg` and `build/Fucking_Advice_0.1.1_universal.dmg`. Each variant has its own runtime-validation fingerprint. A changed binary withholds only its matching DMG until that exact app passes runtime validation.
+The matching images are `build/Fucking_Advice_0.1.2_arm64.dmg` and `build/Fucking_Advice_0.1.2_universal.dmg`. Each variant has its own runtime-validation fingerprint. A changed binary withholds only its matching DMG until that exact app passes runtime validation.
 
 Use the compile-only target before signing setup:
 
@@ -62,7 +62,7 @@ Use the compile-only target before signing setup:
 make build-unsigned
 ```
 
-The unsigned target creates `build/FuckingAdvice_UNSIGNED.app` and `build/Fucking_Advice_0.1.1_arm64_UNSIGNED.dmg` in separate DerivedData. It prints a warning. Do not install it as acceptance evidence for WidgetKit or App Group behavior.
+The unsigned target creates `build/FuckingAdvice_UNSIGNED.app` and `build/Fucking_Advice_0.1.2_arm64_UNSIGNED.dmg` in separate DerivedData. It prints a warning. Do not install it as acceptance evidence for WidgetKit or App Group behavior.
 
 ## Commands
 
@@ -88,7 +88,7 @@ The build compiles each Go helper slice with `-trimpath`, strips its symbol tabl
 
 Launch the app and open its quote-bubble menu-bar item. The menu shows a short phrase preview, refresh and copy actions, the desktop overlay toggle, Settings, and Quit.
 
-Settings → General controls automatic refresh. Enable **Refresh advice automatically**, then set the interval in five-minute increments. The timer stops when the app quits. A failed request does not trigger an immediate retry; the next attempt occurs after the next full interval.
+Settings → General controls automatic refresh. Enable **Refresh advice automatically**, then set the interval in five-minute increments. The timer stops when the app quits. A failed request retries automatically before the next interval.
 
 Add a native widget through macOS:
 
@@ -104,7 +104,9 @@ The desktop text overlay stays below ordinary app windows, ignores mouse events,
 ## Fetch contract
 
 - The host loads the last valid cache before networking.
-- A process-local state gate starts one request per host launch.
+- The host checks `NWPathMonitor` before every attempt. It runs no helper while the network path is unavailable and waits for connectivity to return.
+- A failed attempt retries after 1, 2, 4, 8, 16, and 32 seconds. Restoring connectivity resets the retry budget. After the seventh failed attempt, the status shows the error and the next timer interval or **Refresh Now** starts a new cycle.
+- One refresh cycle runs at a time per host process. Calls during an active cycle, including a wait for connectivity or a retry delay, coalesce into that cycle.
 - **Refresh Now** coalesces clicks while one request runs.
 - The optional timer uses the persisted interval, starts only when enabled, and coalesces with an in-flight request.
 - The Go client rejects redirects, non-HTTPS production endpoints, non-2xx responses, malformed JSON, invalid IDs, empty text, and bodies larger than 64 KiB.
@@ -117,7 +119,7 @@ The host writes `advice.json` and `settings.json` through atomic file replacemen
 
 ## Tests
 
-`make test` runs Go tests against local TLS `httptest` servers. Cases cover Unicode preservation, unknown fields, malformed and oversized data, bad status, invalid records, timeout, and the one-request redirect policy. Swift package tests cover model defaults, legacy-settings migration, and corrupt-settings fallback.
+`make test` runs Go tests against local TLS `httptest` servers. Cases cover Unicode preservation, unknown fields, malformed and oversized data, bad status, invalid records, timeout, and the one-request redirect policy. Swift package tests cover model defaults, legacy-settings migration, corrupt-settings fallback, offline startup, connectivity restoration, retry backoff, and retry exhaustion.
 
 The following checks require a signed app and a logged-in macOS GUI session:
 
